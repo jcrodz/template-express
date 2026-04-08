@@ -1,0 +1,203 @@
+<div class="platform-header">
+  <div class="row">
+    <div class="col-md-8">
+      <h1 class="platform-title"><span class="ai-badge">AI</span> Loan Servicing Platform</h1>
+      <p class="platform-subtitle">Distressed Loan Portfolio Management</p>
+    </div>
+    <div class="col-md-4 text-right" style="padding-top:20px;">
+      <a href="/loans/new" class="btn btn-primary"><i class="glyphicon glyphicon-plus"></i> New Loan</a>
+      <a href="/loss-mitigation/new" class="btn btn-warning"><i class="glyphicon glyphicon-folder-open"></i> New LM Case</a>
+      <a href="/ai/chat" class="btn btn-info"><i class="glyphicon glyphicon-comment"></i> AI Assistant</a>
+    </div>
+  </div>
+</div>
+
+<% if (locals.query && query.seeded) { %>
+<div class="alert alert-success">Demo portfolio loaded successfully. <a href="/seed" style="display:none"></a></div>
+<% } %>
+
+<!-- KPI Cards -->
+<div class="row kpi-row">
+  <div class="col-md-3 col-sm-6">
+    <div class="kpi-card kpi-blue">
+      <div class="kpi-number"><%= totalLoans %></div>
+      <div class="kpi-label">Total Loans</div>
+    </div>
+  </div>
+  <div class="col-md-3 col-sm-6">
+    <div class="kpi-card kpi-green">
+      <div class="kpi-number">$<%= (totalUPB / 1000000).toFixed(2) %>M</div>
+      <div class="kpi-label">Total UPB</div>
+    </div>
+  </div>
+  <div class="col-md-3 col-sm-6">
+    <div class="kpi-card kpi-orange">
+      <div class="kpi-number"><%= avgDelinquent %></div>
+      <div class="kpi-label">Avg Days Delinquent</div>
+    </div>
+  </div>
+  <div class="col-md-3 col-sm-6">
+    <div class="kpi-card kpi-red">
+      <div class="kpi-number"><%= openCases.length %></div>
+      <div class="kpi-label">Open LM Cases</div>
+    </div>
+  </div>
+</div>
+
+<div class="row">
+  <!-- Portfolio Status -->
+  <div class="col-md-4">
+    <div class="panel panel-default platform-panel">
+      <div class="panel-heading"><strong>Portfolio Status Breakdown</strong></div>
+      <div class="panel-body">
+        <% var statusLabels = {
+          current: 'Current', delinquent_30: '30 DPD', delinquent_60: '60 DPD',
+          delinquent_90: '90 DPD', default: 'Default', foreclosure: 'Foreclosure',
+          REO: 'REO', paid_off: 'Paid Off', active_modification: 'Active Mod'
+        }; %>
+        <% var statusClasses = {
+          current: 'success', delinquent_30: 'info', delinquent_60: 'warning',
+          delinquent_90: 'warning', default: 'danger', foreclosure: 'danger',
+          REO: 'danger', paid_off: 'default', active_modification: 'primary'
+        }; %>
+        <% if (Object.keys(statusCounts).length === 0) { %>
+          <p class="text-muted">No loans in portfolio. <a href="/seed">Load demo data</a></p>
+        <% } else { %>
+          <% Object.keys(statusCounts).forEach(function(status) { %>
+            <div class="status-row">
+              <span class="label label-<%= statusClasses[status] || 'default' %>"><%= statusLabels[status] || status %></span>
+              <span class="status-count pull-right"><strong><%= statusCounts[status] %></strong> loans</span>
+              <div class="clearfix"></div>
+              <div class="progress" style="height:6px; margin:4px 0 8px;">
+                <div class="progress-bar progress-bar-<%= statusClasses[status] || 'default' %>"
+                     style="width: <%= totalLoans > 0 ? ((statusCounts[status]/totalLoans)*100).toFixed(0) : 0 %>%"></div>
+              </div>
+            </div>
+          <% }); %>
+        <% } %>
+      </div>
+    </div>
+  </div>
+
+  <!-- Critical Loans -->
+  <div class="col-md-8">
+    <div class="panel panel-danger platform-panel">
+      <div class="panel-heading"><strong><i class="glyphicon glyphicon-warning-sign"></i> Critical Loans — Immediate Attention Required</strong></div>
+      <% if (criticalLoans.length === 0) { %>
+        <div class="panel-body"><p class="text-muted">No critical loans at this time.</p></div>
+      <% } else { %>
+      <table class="table table-hover table-condensed" style="margin-bottom:0;">
+        <thead>
+          <tr><th>Loan #</th><th>Borrower</th><th>Status</th><th>DPD</th><th>UPB</th><th>Actions</th></tr>
+        </thead>
+        <tbody>
+          <% criticalLoans.forEach(function(loan) { %>
+          <tr class="<%= loan.daysDelinquent >= 90 ? 'danger' : 'warning' %>">
+            <td><a href="/loans/<%= loan._id %>"><strong><%= loan.loanNumber %></strong></a></td>
+            <td><%= loan.borrower ? loan.borrower.name : 'N/A' %></td>
+            <td><span class="label label-danger"><%= loan.status.replace(/_/g,' ') %></span></td>
+            <td><strong><%= loan.daysDelinquent %></strong></td>
+            <td>$<%= loan.currentBalance.toLocaleString() %></td>
+            <td>
+              <a href="/loans/<%= loan._id %>" class="btn btn-xs btn-default">View</a>
+              <a href="/ai/chat?loanId=<%= loan._id %>" class="btn btn-xs btn-info">AI Chat</a>
+            </td>
+          </tr>
+          <% }); %>
+        </tbody>
+      </table>
+      <% } %>
+    </div>
+  </div>
+</div>
+
+<div class="row">
+  <!-- Open LM Cases -->
+  <div class="col-md-6">
+    <div class="panel panel-warning platform-panel">
+      <div class="panel-heading">
+        <strong>Open Loss Mitigation Cases</strong>
+        <a href="/loss-mitigation" class="pull-right btn btn-xs btn-default">View All</a>
+      </div>
+      <% if (openCases.length === 0) { %>
+        <div class="panel-body"><p class="text-muted">No open cases.</p></div>
+      <% } else { %>
+      <table class="table table-condensed" style="margin-bottom:0;">
+        <thead><tr><th>Case #</th><th>Loan</th><th>Type</th><th>Priority</th></tr></thead>
+        <tbody>
+          <% openCases.forEach(function(c) { %>
+          <tr>
+            <td><a href="/loss-mitigation/<%= c._id %>"><%= c.caseNumber %></a></td>
+            <td><%= c.loan ? c.loan.loanNumber : 'N/A' %></td>
+            <td><%= c.caseType.replace(/_/g,' ') %></td>
+            <td><span class="label label-<%= c.priority === 'critical' ? 'danger' : c.priority === 'high' ? 'warning' : 'default' %>"><%= c.priority %></span></td>
+          </tr>
+          <% }); %>
+        </tbody>
+      </table>
+      <% } %>
+    </div>
+  </div>
+
+  <!-- Recent Activity -->
+  <div class="col-md-6">
+    <div class="panel panel-default platform-panel">
+      <div class="panel-heading"><strong>Recent Servicer Activity</strong></div>
+      <% if (recentComms.length === 0) { %>
+        <div class="panel-body"><p class="text-muted">No recent activity.</p></div>
+      <% } else { %>
+      <ul class="list-group" style="margin-bottom:0;">
+        <% recentComms.forEach(function(c) { %>
+        <li class="list-group-item" style="padding:8px 15px;">
+          <span class="badge"><%= c.type %></span>
+          <strong><%= c.loan ? c.loan.loanNumber : 'N/A' %></strong>
+          — <%= c.subject || c.content.substring(0, 50) %>...
+          <br><small class="text-muted"><%= c.created_at ? new Date(c.created_at).toLocaleDateString() : '' %></small>
+        </li>
+        <% }); %>
+      </ul>
+      <% } %>
+    </div>
+  </div>
+</div>
+
+<!-- Quick Tools -->
+<div class="row">
+  <div class="col-md-12">
+    <div class="panel panel-info platform-panel">
+      <div class="panel-heading"><strong><i class="glyphicon glyphicon-cog"></i> AI-Powered Tools</strong></div>
+      <div class="panel-body">
+        <div class="row">
+          <div class="col-md-3 text-center">
+            <a href="/ai/chat" class="ai-tool-btn">
+              <div class="glyphicon glyphicon-comment ai-tool-icon"></div>
+              <div class="ai-tool-label">AI Chat Assistant</div>
+              <div class="ai-tool-desc">Ask questions about any loan or get general servicing guidance</div>
+            </a>
+          </div>
+          <div class="col-md-3 text-center">
+            <a href="/loans" class="ai-tool-btn">
+              <div class="glyphicon glyphicon-list ai-tool-icon"></div>
+              <div class="ai-tool-label">Loan Portfolio</div>
+              <div class="ai-tool-desc">View and manage all loans with AI risk analysis</div>
+            </a>
+          </div>
+          <div class="col-md-3 text-center">
+            <a href="/loss-mitigation" class="ai-tool-btn">
+              <div class="glyphicon glyphicon-briefcase ai-tool-icon"></div>
+              <div class="ai-tool-label">Loss Mitigation</div>
+              <div class="ai-tool-desc">Manage workout cases with AI strategy recommendations</div>
+            </a>
+          </div>
+          <div class="col-md-3 text-center">
+            <a href="/loans/new" class="ai-tool-btn">
+              <div class="glyphicon glyphicon-plus-sign ai-tool-icon"></div>
+              <div class="ai-tool-label">Add Loan</div>
+              <div class="ai-tool-desc">Onboard a new distressed loan to the platform</div>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

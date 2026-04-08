@@ -1,0 +1,70 @@
+<div class="page-header-bar">
+  <div class="row">
+    <div class="col-md-8"><h2>Loss Mitigation Cases <small><%= cases.length %> cases</small></h2></div>
+    <div class="col-md-4 text-right">
+      <a href="/loss-mitigation/new" class="btn btn-warning"><i class="glyphicon glyphicon-plus"></i> New Case</a>
+      <a href="/dashboard" class="btn btn-default">Dashboard</a>
+    </div>
+  </div>
+</div>
+
+<div class="filter-bar">
+  <strong>Filter:</strong>
+  <a href="/loss-mitigation" class="btn btn-xs <%= !statusFilter ? 'btn-primary' : 'btn-default' %>">All</a>
+  <a href="/loss-mitigation?status=open" class="btn btn-xs <%= statusFilter === 'open' ? 'btn-warning' : 'btn-default' %>">Open</a>
+  <a href="/loss-mitigation?status=under_review" class="btn btn-xs <%= statusFilter === 'under_review' ? 'btn-info' : 'btn-default' %>">Under Review</a>
+  <a href="/loss-mitigation?status=approved" class="btn btn-xs <%= statusFilter === 'approved' ? 'btn-success' : 'btn-default' %>">Approved</a>
+  <a href="/loss-mitigation?status=denied" class="btn btn-xs <%= statusFilter === 'denied' ? 'btn-danger' : 'btn-default' %>">Denied</a>
+  <a href="/loss-mitigation?status=completed" class="btn btn-xs <%= statusFilter === 'completed' ? 'btn-success' : 'btn-default' %>">Completed</a>
+</div>
+
+<% if (cases.length === 0) { %>
+<div class="alert alert-info">No loss mitigation cases found. <a href="/loss-mitigation/new">Open a new case</a>.</div>
+<% } else { %>
+<div class="table-responsive">
+<table class="table table-hover platform-table">
+  <thead>
+    <tr>
+      <th>Case Number</th>
+      <th>Loan</th>
+      <th>Borrower</th>
+      <th>Type</th>
+      <th>Status</th>
+      <th>Priority</th>
+      <th>Opened</th>
+      <th>Target Close</th>
+      <th>AI Rec</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    <% cases.forEach(function(c) { %>
+    <tr class="<%= c.priority === 'critical' ? 'loan-critical' : c.priority === 'high' ? 'loan-warning' : '' %>">
+      <td><a href="/loss-mitigation/<%= c._id %>"><strong><%= c.caseNumber %></strong></a></td>
+      <td><% if (c.loan) { %><a href="/loans/<%= c.loan._id %>"><%= c.loan.loanNumber %></a><% } else { %>—<% } %></td>
+      <td><%= c.loan && c.loan.borrower ? c.loan.borrower.name : '—' %></td>
+      <td><%= c.caseType.replace(/_/g,' ') %></td>
+      <td>
+        <span class="label label-<%= c.status === 'approved' || c.status === 'completed' ? 'success' : c.status === 'denied' ? 'danger' : c.status === 'under_review' ? 'info' : 'warning' %>">
+          <%= c.status.replace(/_/g,' ') %>
+        </span>
+      </td>
+      <td>
+        <span class="label label-<%= c.priority === 'critical' ? 'danger' : c.priority === 'high' ? 'warning' : c.priority === 'medium' ? 'info' : 'default' %>">
+          <%= c.priority %>
+        </span>
+      </td>
+      <td><small><%= new Date(c.created_at).toLocaleDateString() %></small></td>
+      <td><small><%= c.targetCloseDate ? new Date(c.targetCloseDate).toLocaleDateString() : '—' %></small></td>
+      <td>
+        <% if (c.aiRecommendation) { %>
+          <span class="label label-info">AI</span>
+        <% } else { %>—<% } %>
+      </td>
+      <td><a href="/loss-mitigation/<%= c._id %>" class="btn btn-xs btn-default">View</a></td>
+    </tr>
+    <% }); %>
+  </tbody>
+</table>
+</div>
+<% } %>

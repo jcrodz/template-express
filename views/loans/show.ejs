@@ -1,0 +1,287 @@
+<% var ltv = (loan.propertyValue && loan.propertyValue > 0) ? ((loan.currentBalance / loan.propertyValue) * 100).toFixed(1) : null; %>
+<% var statusClass = { current:'success', delinquent_30:'info', delinquent_60:'warning', delinquent_90:'warning', default:'danger', foreclosure:'danger', REO:'danger', paid_off:'default', active_modification:'primary' }; %>
+
+<div class="page-header-bar">
+  <div class="row">
+    <div class="col-md-8">
+      <h2><%= loan.loanNumber %> <span class="label label-<%= statusClass[loan.status] || 'default' %>"><%= loan.status.replace(/_/g,' ').toUpperCase() %></span></h2>
+      <p class="text-muted"><%= loan.borrower ? loan.borrower.name : 'Unknown Borrower' %> &mdash; <%= loan.propertyAddress ? loan.propertyAddress + ', ' + loan.propertyCity + ' ' + loan.propertyState : 'Address not on file' %></p>
+    </div>
+    <div class="col-md-4 text-right">
+      <a href="/loans/<%= loan._id %>/edit" class="btn btn-default">Edit</a>
+      <a href="/ai/chat?loanId=<%= loan._id %>" class="btn btn-info"><i class="glyphicon glyphicon-comment"></i> AI Chat</a>
+      <a href="/loss-mitigation/new?loanId=<%= loan._id %>" class="btn btn-warning">Open LM Case</a>
+      <a href="/loans" class="btn btn-default">Back</a>
+    </div>
+  </div>
+</div>
+
+<% if (error && error.length) { %><div class="alert alert-danger"><%= error %></div><% } %>
+<% if (success && success.length) { %><div class="alert alert-success"><%= success %></div><% } %>
+
+<div class="row">
+  <!-- Left Column: Loan + Borrower Details -->
+  <div class="col-md-4">
+    <div class="panel panel-default platform-panel">
+      <div class="panel-heading"><strong>Loan Details</strong></div>
+      <table class="table table-condensed detail-table">
+        <tr><td class="detail-label">Loan Number</td><td><strong><%= loan.loanNumber %></strong></td></tr>
+        <tr><td class="detail-label">Type</td><td><%= loan.loanType %></td></tr>
+        <tr><td class="detail-label">Original Balance</td><td>$<%= loan.originalBalance.toLocaleString() %></td></tr>
+        <tr><td class="detail-label">Current Balance</td><td><strong>$<%= loan.currentBalance.toLocaleString() %></strong></td></tr>
+        <tr><td class="detail-label">Interest Rate</td><td><%= loan.interestRate %>%</td></tr>
+        <tr><td class="detail-label">Monthly Payment</td><td><%= loan.monthlyPayment ? '$' + loan.monthlyPayment.toLocaleString() : '—' %></td></tr>
+        <tr><td class="detail-label">Days Delinquent</td><td>
+          <strong class="<%= loan.daysDelinquent >= 90 ? 'text-danger' : loan.daysDelinquent >= 30 ? 'text-warning' : 'text-success' %>">
+            <%= loan.daysDelinquent %>
+          </strong>
+        </td></tr>
+        <tr><td class="detail-label">Last Payment</td><td><%= loan.lastPaymentDate ? new Date(loan.lastPaymentDate).toLocaleDateString() : '—' %></td></tr>
+        <tr><td class="detail-label">Origination Date</td><td><%= loan.originationDate ? new Date(loan.originationDate).toLocaleDateString() : '—' %></td></tr>
+      </table>
+    </div>
+
+    <div class="panel panel-default platform-panel">
+      <div class="panel-heading"><strong>Property & Collateral</strong></div>
+      <table class="table table-condensed detail-table">
+        <tr><td class="detail-label">Address</td><td><%= loan.propertyAddress || '—' %></td></tr>
+        <tr><td class="detail-label">City/State</td><td><%= loan.propertyCity ? loan.propertyCity + ', ' + loan.propertyState : '—' %></td></tr>
+        <tr><td class="detail-label">Type</td><td><%= loan.propertyType ? loan.propertyType.replace(/_/g,' ') : '—' %></td></tr>
+        <tr><td class="detail-label">Est. Value</td><td><%= loan.propertyValue ? '$' + loan.propertyValue.toLocaleString() : '—' %></td></tr>
+        <tr><td class="detail-label">LTV</td><td>
+          <% if (ltv) { %>
+            <strong class="<%= ltv > 100 ? 'text-danger' : ltv > 90 ? 'text-warning' : 'text-success' %>"><%= ltv %>%</strong>
+          <% } else { %>—<% } %>
+        </td></tr>
+        <% if (loan.propertyValue) { %>
+        <tr><td class="detail-label">Equity</td><td>
+          <% var equity = loan.propertyValue - loan.currentBalance; %>
+          <strong class="<%= equity < 0 ? 'text-danger' : 'text-success' %>">$<%= equity.toLocaleString() %></strong>
+        </td></tr>
+        <% } %>
+      </table>
+    </div>
+
+    <% if (loan.borrower) { %>
+    <div class="panel panel-default platform-panel">
+      <div class="panel-heading"><strong>Borrower Profile</strong></div>
+      <table class="table table-condensed detail-table">
+        <tr><td class="detail-label">Name</td><td><strong><%= loan.borrower.name %></strong></td></tr>
+        <tr><td class="detail-label">Email</td><td><%= loan.borrower.email || '—' %></td></tr>
+        <tr><td class="detail-label">Phone</td><td><%= loan.borrower.phone || '—' %></td></tr>
+        <tr><td class="detail-label">Credit Score</td><td>
+          <% if (loan.borrower.creditScore) { %>
+            <strong class="<%= loan.borrower.creditScore < 580 ? 'text-danger' : loan.borrower.creditScore < 670 ? 'text-warning' : 'text-success' %>">
+              <%= loan.borrower.creditScore %>
+            </strong>
+          <% } else { %>—<% } %>
+        </td></tr>
+        <tr><td class="detail-label">Annual Income</td><td><%= loan.borrower.income ? '$' + loan.borrower.income.toLocaleString() : '—' %></td></tr>
+        <tr><td class="detail-label">Employment</td><td><%= loan.borrower.employmentStatus ? loan.borrower.employmentStatus.replace(/_/g,' ') : '—' %></td></tr>
+        <tr><td class="detail-label">Hardship</td><td><%= loan.borrower.hardshipReason && loan.borrower.hardshipReason !== 'none' ? loan.borrower.hardshipReason.replace(/_/g,' ') : 'None reported' %></td></tr>
+        <% if (loan.borrower.hardshipDetails) { %>
+        <tr><td class="detail-label">Details</td><td><small><%= loan.borrower.hardshipDetails %></small></td></tr>
+        <% } %>
+      </table>
+    </div>
+    <% } %>
+  </div>
+
+  <!-- Right Column: AI Analysis + LM Cases -->
+  <div class="col-md-8">
+
+    <!-- AI Analysis -->
+    <div class="panel panel-info platform-panel">
+      <div class="panel-heading">
+        <strong><span class="ai-badge-sm">AI</span> Risk Analysis</strong>
+        <% if (loan.aiAnalysisDate) { %>
+          <small class="text-muted pull-right">Last updated: <%= new Date(loan.aiAnalysisDate).toLocaleDateString() %></small>
+        <% } %>
+      </div>
+      <div class="panel-body">
+        <% if (loan.aiAnalysis) { %>
+          <div class="ai-content"><%= loan.aiAnalysis.replace(/\n/g, '<br>').replace(/## (.*?)(<br>|$)/g, '<h5>$1</h5>') %></div>
+        <% } else { %>
+          <p class="text-muted">No AI analysis yet. Run an analysis to get a comprehensive risk assessment.</p>
+        <% } %>
+        <form action="/loans/<%= loan._id %>/analyze" method="POST" style="margin-top:10px;">
+          <button type="submit" class="btn btn-info btn-sm">
+            <i class="glyphicon glyphicon-refresh"></i> <%= loan.aiAnalysis ? 'Refresh' : 'Run' %> AI Analysis
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- AI Workout Recommendation -->
+    <div class="panel panel-warning platform-panel">
+      <div class="panel-heading">
+        <strong><span class="ai-badge-sm">AI</span> Workout Strategy Recommendation</strong>
+      </div>
+      <div class="panel-body">
+        <% if (loan.aiRecommendation) { %>
+          <div class="ai-content"><%= loan.aiRecommendation.replace(/\n/g, '<br>').replace(/## (.*?)(<br>|$)/g, '<h5>$1</h5>') %></div>
+        <% } else { %>
+          <p class="text-muted">No workout recommendation yet.</p>
+        <% } %>
+        <form action="/loans/<%= loan._id %>/recommend" method="POST" style="margin-top:10px;">
+          <button type="submit" class="btn btn-warning btn-sm">
+            <i class="glyphicon glyphicon-star"></i> <%= loan.aiRecommendation ? 'Refresh' : 'Generate' %> Strategy
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Generate Communication -->
+    <div class="panel panel-default platform-panel">
+      <div class="panel-heading"><strong><span class="ai-badge-sm">AI</span> Generate Borrower Communication</strong></div>
+      <div class="panel-body">
+        <form action="/loans/<%= loan._id %>/generate-comm" method="POST" class="form-inline">
+          <select name="commType" class="form-control" style="margin-right:8px;">
+            <option value="hardship_outreach">Hardship Outreach Letter</option>
+            <option value="payment_reminder">Payment Reminder Notice</option>
+            <option value="loss_mit_approval">Loss Mitigation Approval</option>
+            <option value="foreclosure_warning">Pre-Foreclosure Warning</option>
+            <option value="modification_offer">Loan Modification Offer</option>
+          </select>
+          <button type="submit" class="btn btn-default btn-sm">
+            <i class="glyphicon glyphicon-envelope"></i> Generate &amp; Save
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Loss Mitigation Cases -->
+    <% if (lmCases && lmCases.length > 0) { %>
+    <div class="panel panel-default platform-panel">
+      <div class="panel-heading">
+        <strong>Loss Mitigation Cases</strong>
+        <a href="/loss-mitigation/new?loanId=<%= loan._id %>" class="btn btn-xs btn-warning pull-right">New Case</a>
+      </div>
+      <table class="table table-condensed" style="margin-bottom:0;">
+        <thead><tr><th>Case #</th><th>Type</th><th>Status</th><th>Priority</th><th>Opened</th><th></th></tr></thead>
+        <tbody>
+          <% lmCases.forEach(function(c) { %>
+          <tr>
+            <td><a href="/loss-mitigation/<%= c._id %>"><%= c.caseNumber %></a></td>
+            <td><%= c.caseType.replace(/_/g,' ') %></td>
+            <td><span class="label label-<%= c.status === 'approved' ? 'success' : c.status === 'denied' ? 'danger' : 'warning' %>"><%= c.status %></span></td>
+            <td><span class="label label-<%= c.priority === 'critical' ? 'danger' : c.priority === 'high' ? 'warning' : 'default' %>"><%= c.priority %></span></td>
+            <td><%= new Date(c.created_at).toLocaleDateString() %></td>
+            <td><a href="/loss-mitigation/<%= c._id %>" class="btn btn-xs btn-default">View</a></td>
+          </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+    <% } %>
+
+    <!-- Servicing Notes -->
+    <% if (loan.servicingNotes) { %>
+    <div class="panel panel-default platform-panel">
+      <div class="panel-heading"><strong>Servicing Notes</strong></div>
+      <div class="panel-body"><p><%= loan.servicingNotes %></p></div>
+    </div>
+    <% } %>
+  </div>
+</div>
+
+<!-- Communications Log -->
+<div class="row">
+  <div class="col-md-12">
+    <div class="panel panel-default platform-panel">
+      <div class="panel-heading">
+        <strong>Communications &amp; Activity Log</strong>
+        <button class="btn btn-xs btn-default pull-right" data-toggle="collapse" data-target="#add-note-form">
+          + Add Note
+        </button>
+      </div>
+      <div id="add-note-form" class="collapse" style="padding:15px; background:#f9f9f9; border-bottom:1px solid #ddd;">
+        <form action="/loans/<%= loan._id %>/notes" method="POST">
+          <div class="row">
+            <div class="col-md-3">
+              <select name="type" class="form-control input-sm">
+                <option value="note">Internal Note</option>
+                <option value="call">Phone Call</option>
+                <option value="email">Email</option>
+                <option value="letter">Letter</option>
+              </select>
+            </div>
+            <div class="col-md-3">
+              <input type="text" name="subject" class="form-control input-sm" placeholder="Subject">
+            </div>
+            <div class="col-md-2">
+              <select name="direction" class="form-control input-sm">
+                <option value="internal">Internal</option>
+                <option value="outbound">Outbound</option>
+                <option value="inbound">Inbound</option>
+              </select>
+            </div>
+            <div class="col-md-1">
+              <label style="padding-top:6px; font-weight:normal;"><input type="checkbox" name="contactAttempt"> Contact</label>
+            </div>
+            <div class="col-md-3">
+              <button type="submit" class="btn btn-sm btn-primary">Save Note</button>
+            </div>
+          </div>
+          <div class="row" style="margin-top:8px;">
+            <div class="col-md-12">
+              <textarea name="content" class="form-control" rows="2" placeholder="Note content..." required></textarea>
+            </div>
+          </div>
+        </form>
+      </div>
+      <% if (comms.length === 0) { %>
+        <div class="panel-body"><p class="text-muted">No communications logged.</p></div>
+      <% } else { %>
+      <ul class="list-group" style="margin-bottom:0; max-height:400px; overflow-y:auto;">
+        <% comms.forEach(function(c) { %>
+        <li class="list-group-item comm-item">
+          <div class="row">
+            <div class="col-md-1">
+              <span class="label label-<%= c.type === 'ai_generated' ? 'info' : c.type === 'call' ? 'success' : 'default' %>">
+                <%= c.type.replace(/_/g,' ') %>
+              </span>
+            </div>
+            <div class="col-md-9">
+              <% if (c.subject) { %><strong><%= c.subject %></strong><br><% } %>
+              <span class="<%= c.type === 'ai_generated' ? 'ai-content-inline' : '' %>"><%= c.content.substring(0, 200) %><%= c.content.length > 200 ? '...' : '' %></span>
+            </div>
+            <div class="col-md-2 text-right">
+              <small class="text-muted"><%= c.created_at ? new Date(c.created_at).toLocaleDateString() : '' %></small>
+              <% if (c.contactAttempt) { %><br><span class="label label-success" title="Contact attempt made">Contact</span><% } %>
+            </div>
+          </div>
+        </li>
+        <% }); %>
+      </ul>
+      <% } %>
+    </div>
+  </div>
+</div>
+
+<!-- Payment History -->
+<% if (payments.length > 0) { %>
+<div class="row">
+  <div class="col-md-12">
+    <div class="panel panel-default platform-panel">
+      <div class="panel-heading"><strong>Payment History (Last 12 months)</strong></div>
+      <table class="table table-condensed table-hover" style="margin-bottom:0;">
+        <thead><tr><th>Due Date</th><th>Paid Date</th><th>Amount</th><th>Principal</th><th>Interest</th><th>Late Fee</th><th>Status</th></tr></thead>
+        <tbody>
+          <% payments.forEach(function(p) { %>
+          <tr class="<%= p.status === 'missed' ? 'danger' : p.status === 'partial' ? 'warning' : '' %>">
+            <td><%= new Date(p.dueDate).toLocaleDateString() %></td>
+            <td><%= p.paidDate ? new Date(p.paidDate).toLocaleDateString() : '—' %></td>
+            <td>$<%= p.amount.toLocaleString() %></td>
+            <td><%= p.principal ? '$' + p.principal.toLocaleString() : '—' %></td>
+            <td><%= p.interest ? '$' + p.interest.toLocaleString() : '—' %></td>
+            <td><%= p.lateFee ? '$' + p.lateFee.toLocaleString() : '—' %></td>
+            <td><span class="label label-<%= p.status === 'paid' ? 'success' : p.status === 'missed' ? 'danger' : 'warning' %>"><%= p.status %></span></td>
+          </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+<% } %>

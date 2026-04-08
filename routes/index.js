@@ -3,9 +3,12 @@ var router  = express.Router();
 var auth    = require('../helpers/auth');
 
 
-/* GET home page. */
+/* GET home page — redirect to dashboard if logged in */
 router.get('/', function(req, res, next) {
-  res.render('index', { title: 'Express' });
+  if (req.isAuthenticated()) {
+    return res.redirect('/dashboard');
+  }
+  res.redirect('/login');
 });
 
 router.get('/secret', auth.checkLoggedIn('You must be login', '/login'), function(req, res, next) {

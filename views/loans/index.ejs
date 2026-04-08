@@ -1,0 +1,89 @@
+<div class="page-header-bar">
+  <div class="row">
+    <div class="col-md-8">
+      <h2>Loan Portfolio <small><%= loans.length %> loans</small></h2>
+    </div>
+    <div class="col-md-4 text-right">
+      <a href="/loans/new" class="btn btn-primary"><i class="glyphicon glyphicon-plus"></i> Add Loan</a>
+      <a href="/dashboard" class="btn btn-default"><i class="glyphicon glyphicon-home"></i> Dashboard</a>
+    </div>
+  </div>
+</div>
+
+<!-- Status Filter -->
+<div class="filter-bar">
+  <strong>Filter by Status:</strong>
+  <a href="/loans" class="btn btn-xs <%= !statusFilter ? 'btn-primary' : 'btn-default' %>">All</a>
+  <a href="/loans?status=delinquent_30" class="btn btn-xs <%= statusFilter === 'delinquent_30' ? 'btn-info' : 'btn-default' %>">30 DPD</a>
+  <a href="/loans?status=delinquent_60" class="btn btn-xs <%= statusFilter === 'delinquent_60' ? 'btn-warning' : 'btn-default' %>">60 DPD</a>
+  <a href="/loans?status=delinquent_90" class="btn btn-xs <%= statusFilter === 'delinquent_90' ? 'btn-warning' : 'btn-default' %>">90 DPD</a>
+  <a href="/loans?status=default" class="btn btn-xs <%= statusFilter === 'default' ? 'btn-danger' : 'btn-default' %>">Default</a>
+  <a href="/loans?status=foreclosure" class="btn btn-xs <%= statusFilter === 'foreclosure' ? 'btn-danger' : 'btn-default' %>">Foreclosure</a>
+  <a href="/loans?status=active_modification" class="btn btn-xs <%= statusFilter === 'active_modification' ? 'btn-success' : 'btn-default' %>">Active Mod</a>
+</div>
+
+<% if (loans.length === 0) { %>
+<div class="alert alert-info">
+  No loans found. <a href="/loans/new">Add a loan</a> or <a href="/seed">load demo data</a>.
+</div>
+<% } else { %>
+<div class="table-responsive">
+<table class="table table-hover platform-table">
+  <thead>
+    <tr>
+      <th>Loan #</th>
+      <th>Borrower</th>
+      <th>Type</th>
+      <th>Status</th>
+      <th>DPD</th>
+      <th>UPB</th>
+      <th>LTV</th>
+      <th>Property</th>
+      <th>AI</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    <% var statusClass = { current:'success', delinquent_30:'info', delinquent_60:'warning', delinquent_90:'warning', default:'danger', foreclosure:'danger', REO:'danger', paid_off:'default', active_modification:'primary' }; %>
+    <% loans.forEach(function(loan) { %>
+    <% var ltv = (loan.propertyValue && loan.propertyValue > 0) ? ((loan.currentBalance / loan.propertyValue) * 100).toFixed(0) : null; %>
+    <tr class="<%= loan.daysDelinquent >= 90 ? 'loan-critical' : loan.daysDelinquent >= 60 ? 'loan-warning' : '' %>">
+      <td><a href="/loans/<%= loan._id %>"><strong><%= loan.loanNumber %></strong></a></td>
+      <td><%= loan.borrower ? loan.borrower.name : 'N/A' %></td>
+      <td><span class="label label-default"><%= loan.loanType %></span></td>
+      <td><span class="label label-<%= statusClass[loan.status] || 'default' %>"><%= loan.status.replace(/_/g,' ') %></span></td>
+      <td>
+        <% if (loan.daysDelinquent >= 90) { %>
+          <strong class="text-danger"><%= loan.daysDelinquent %></strong>
+        <% } else if (loan.daysDelinquent >= 30) { %>
+          <strong class="text-warning"><%= loan.daysDelinquent %></strong>
+        <% } else { %>
+          <%= loan.daysDelinquent %>
+        <% } %>
+      </td>
+      <td>$<%= loan.currentBalance.toLocaleString() %></td>
+      <td>
+        <% if (ltv) { %>
+          <span class="<%= ltv > 100 ? 'text-danger' : ltv > 90 ? 'text-warning' : 'text-success' %>"><%= ltv %>%</span>
+        <% } else { %>—<% } %>
+      </td>
+      <td><small><%= loan.propertyCity ? loan.propertyCity + ', ' + loan.propertyState : '—' %></small></td>
+      <td>
+        <% if (loan.aiAnalysis) { %>
+          <span class="label label-success" title="AI analysis available">AI</span>
+        <% } else { %>
+          <span class="label label-default" title="No AI analysis">—</span>
+        <% } %>
+      </td>
+      <td>
+        <a href="/loans/<%= loan._id %>" class="btn btn-xs btn-default">View</a>
+        <a href="/ai/chat?loanId=<%= loan._id %>" class="btn btn-xs btn-info" title="AI Chat">
+          <i class="glyphicon glyphicon-comment"></i>
+        </a>
+      </td>
+    </tr>
+    <% }); %>
+  </tbody>
+</table>
+</div>
+<% } %>

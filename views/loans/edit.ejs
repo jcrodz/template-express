@@ -1,0 +1,152 @@
+<div class="page-header-bar">
+  <div class="row">
+    <div class="col-md-8"><h2>Edit Loan: <%= loan.loanNumber %></h2></div>
+    <div class="col-md-4 text-right"><a href="/loans/<%= loan._id %>" class="btn btn-default">Cancel</a></div>
+  </div>
+</div>
+
+<% if (error && error.length) { %><div class="alert alert-danger"><%= error %></div><% } %>
+
+<form action="/loans/<%= loan._id %>" method="POST">
+  <div class="row">
+    <div class="col-md-6">
+      <div class="panel panel-default platform-panel">
+        <div class="panel-heading"><strong>Loan Details</strong></div>
+        <div class="panel-body">
+          <div class="row">
+            <div class="col-md-6">
+              <div class="form-group">
+                <label>Loan Type</label>
+                <select name="loanType" class="form-control">
+                  <% ['conventional','FHA','VA','USDA','jumbo','commercial'].forEach(function(t) { %>
+                  <option value="<%= t %>" <%= loan.loanType === t ? 'selected' : '' %>><%= t %></option>
+                  <% }); %>
+                </select>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="form-group">
+                <label>Status</label>
+                <select name="loanStatus" class="form-control">
+                  <% ['current','delinquent_30','delinquent_60','delinquent_90','default','foreclosure','REO','paid_off','active_modification'].forEach(function(s) { %>
+                  <option value="<%= s %>" <%= loan.status === s ? 'selected' : '' %>><%= s.replace(/_/g,' ') %></option>
+                  <% }); %>
+                </select>
+              </div>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-md-6">
+              <div class="form-group">
+                <label>Current Balance</label>
+                <div class="input-group"><span class="input-group-addon">$</span>
+                <input type="number" name="currentBalance" class="form-control" value="<%= loan.currentBalance %>"></div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="form-group">
+                <label>Interest Rate</label>
+                <div class="input-group">
+                <input type="number" step="0.001" name="interestRate" class="form-control" value="<%= loan.interestRate %>">
+                <span class="input-group-addon">%</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-md-6">
+              <div class="form-group">
+                <label>Monthly Payment</label>
+                <div class="input-group"><span class="input-group-addon">$</span>
+                <input type="number" name="monthlyPayment" class="form-control" value="<%= loan.monthlyPayment || '' %>"></div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="form-group">
+                <label>Days Delinquent</label>
+                <input type="number" name="daysDelinquent" class="form-control" value="<%= loan.daysDelinquent %>">
+              </div>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-md-6">
+              <div class="form-group">
+                <label>Property Value</label>
+                <div class="input-group"><span class="input-group-addon">$</span>
+                <input type="number" name="propertyValue" class="form-control" value="<%= loan.propertyValue || '' %>"></div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="form-group">
+                <label>Last Payment Date</label>
+                <input type="date" name="lastPaymentDate" class="form-control"
+                  value="<%= loan.lastPaymentDate ? new Date(loan.lastPaymentDate).toISOString().split('T')[0] : '' %>">
+              </div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Servicing Notes</label>
+            <textarea name="servicingNotes" class="form-control" rows="3"><%= loan.servicingNotes || '' %></textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <% if (loan.borrower) { %>
+    <div class="col-md-6">
+      <div class="panel panel-default platform-panel">
+        <div class="panel-heading"><strong>Borrower Details</strong></div>
+        <div class="panel-body">
+          <div class="row">
+            <div class="col-md-6">
+              <div class="form-group">
+                <label>Credit Score</label>
+                <input type="number" name="creditScore" class="form-control" value="<%= loan.borrower.creditScore || '' %>" min="300" max="850">
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="form-group">
+                <label>Annual Income</label>
+                <div class="input-group"><span class="input-group-addon">$</span>
+                <input type="number" name="income" class="form-control" value="<%= loan.borrower.income || '' %>"></div>
+              </div>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-md-6">
+              <div class="form-group">
+                <label>Employment Status</label>
+                <select name="employmentStatus" class="form-control">
+                  <% ['employed','self_employed','unemployed','retired','disabled'].forEach(function(e) { %>
+                  <option value="<%= e %>" <%= loan.borrower.employmentStatus === e ? 'selected' : '' %>><%= e.replace(/_/g,' ') %></option>
+                  <% }); %>
+                </select>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="form-group">
+                <label>Hardship Reason</label>
+                <select name="hardshipReason" class="form-control">
+                  <% ['none','job_loss','reduced_income','medical','divorce','death_of_spouse','natural_disaster','other'].forEach(function(h) { %>
+                  <option value="<%= h %>" <%= loan.borrower.hardshipReason === h ? 'selected' : '' %>><%= h.replace(/_/g,' ') %></option>
+                  <% }); %>
+                </select>
+              </div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Hardship Details</label>
+            <textarea name="hardshipDetails" class="form-control" rows="4"><%= loan.borrower.hardshipDetails || '' %></textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+    <% } %>
+  </div>
+
+  <div class="row">
+    <div class="col-md-12 text-center" style="margin-bottom:30px;">
+      <button type="submit" class="btn btn-primary btn-lg">Save Changes</button>
+      <a href="/loans/<%= loan._id %>" class="btn btn-default btn-lg" style="margin-left:10px;">Cancel</a>
+    </div>
+  </div>
+</form>

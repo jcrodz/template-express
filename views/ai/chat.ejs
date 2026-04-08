@@ -1,0 +1,210 @@
+<div class="page-header-bar">
+  <div class="row">
+    <div class="col-md-8">
+      <h2><span class="ai-badge">AI</span> Loan Servicing Assistant</h2>
+      <p class="text-muted">Ask questions about loan servicing, loss mitigation strategies, regulations, or specific loans.</p>
+    </div>
+    <div class="col-md-4 text-right"><a href="/dashboard" class="btn btn-default">Dashboard</a></div>
+  </div>
+</div>
+
+<div class="row">
+  <div class="col-md-3">
+    <div class="panel panel-default">
+      <div class="panel-heading"><strong>Loan Context (Optional)</strong></div>
+      <div class="panel-body">
+        <p class="text-muted small">Select a loan to give the AI context for your questions.</p>
+        <select id="loanSelect" class="form-control">
+          <option value="">No loan context — General Q&A</option>
+          <% loans.forEach(function(loan) { %>
+          <option value="<%= loan._id %>" <%= selectedLoanId === loan._id.toString() ? 'selected' : '' %>>
+            <%= loan.loanNumber %> — <%= loan.borrower ? loan.borrower.name : 'N/A' %> (<%= loan.daysDelinquent %> DPD)
+          </option>
+          <% }); %>
+        </select>
+        <% if (selectedLoanId) { %>
+        <div style="margin-top:10px;">
+          <a href="/loans/<%= selectedLoanId %>" class="btn btn-xs btn-default">View Loan</a>
+        </div>
+        <% } %>
+      </div>
+    </div>
+
+    <div class="panel panel-default">
+      <div class="panel-heading"><strong>Quick Questions</strong></div>
+      <div class="list-group" style="margin-bottom:0;">
+        <a href="#" class="list-group-item quick-q" data-q="What are the key differences between forbearance and loan modification?">Forbearance vs. Modification?</a>
+        <a href="#" class="list-group-item quick-q" data-q="What are the CFPB guidelines for borrower outreach before foreclosure?">CFPB Pre-Foreclosure Rules</a>
+        <a href="#" class="list-group-item quick-q" data-q="How do I calculate the NPV of a loan modification vs. foreclosure?">NPV Mod vs. Foreclosure</a>
+        <a href="#" class="list-group-item quick-q" data-q="What documentation is required for a hardship claim?">Hardship Documentation</a>
+        <a href="#" class="list-group-item quick-q" data-q="What are the Fannie Mae guidelines for a flex modification?">Fannie Mae Flex Mod</a>
+        <a href="#" class="list-group-item quick-q" data-q="What are the typical timelines from default to foreclosure sale by state?">Foreclosure Timelines by State</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-9">
+    <div class="panel panel-default chat-panel">
+      <div class="panel-heading">
+        <strong>Chat</strong>
+        <button class="btn btn-xs btn-default pull-right" onclick="clearChat()">Clear Chat</button>
+      </div>
+      <div id="chat-messages" class="chat-messages">
+        <div class="chat-message assistant-message">
+          <div class="message-bubble">
+            <strong>AI Assistant</strong><br>
+            Hello! I'm your AI-powered loan servicing assistant, trained on loss mitigation strategies, CFPB regulations, GSE guidelines, and distressed loan management. How can I help you today?
+            <br><br>
+            <em>Tip: Select a specific loan from the left panel to get contextual advice about that loan's situation.</em>
+          </div>
+        </div>
+      </div>
+      <div id="chat-input-area" class="chat-input-area">
+        <div class="input-group">
+          <input type="text" id="chat-input" class="form-control"
+            placeholder="Ask about loss mitigation, regulations, specific loans..."
+            onkeydown="if(event.keyCode===13&&!event.shiftKey){event.preventDefault();sendMessage();}">
+          <span class="input-group-btn">
+            <button class="btn btn-info" onclick="sendMessage()" id="send-btn">
+              <i class="glyphicon glyphicon-send"></i> Send
+            </button>
+          </span>
+        </div>
+        <p class="text-muted small" style="margin-top:5px;">
+          Powered by Claude Opus 4.6 &mdash; AI responses are informational and should be reviewed by qualified professionals.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+var chatHistory = [];
+
+function clearChat() {
+  chatHistory = [];
+  var msgs = document.getElementById('chat-messages');
+  msgs.innerHTML = '<div class="chat-message assistant-message"><div class="message-bubble"><strong>AI Assistant</strong><br>Chat cleared. How can I help you?</div></div>';
+}
+
+function sendMessage() {
+  var input = document.getElementById('chat-input');
+  var text  = input.value.trim();
+  if (!text) return;
+
+  appendMessage('user', text);
+  chatHistory.push({ role: 'user', content: text });
+  input.value = '';
+
+  document.getElementById('send-btn').disabled = true;
+  input.disabled = true;
+
+  var loanId = document.getElementById('loanSelect').value;
+  var placeholder = appendStreamingMessage();
+
+  fetch('/ai/chat/stream', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ messages: chatHistory, loanId: loanId })
+  }).then(function(response) {
+    var reader = response.body.getReader();
+    var decoder = new TextDecoder();
+    var buffer  = '';
+    var fullText = '';
+
+    function read() {
+      reader.read().then(function(result) {
+        if (result.done) {
+          chatHistory.push({ role: 'assistant', content: fullText });
+          document.getElementById('send-btn').disabled = false;
+          document.getElementById('chat-input').disabled = false;
+          document.getElementById('chat-input').focus();
+          return;
+        }
+
+        buffer += decoder.decode(result.value, { stream: true });
+        var lines = buffer.split('\n');
+        buffer = lines.pop();
+
+        lines.forEach(function(line) {
+          if (line.startsWith('data: ')) {
+            try {
+              var data = JSON.parse(line.slice(6));
+              if (data.text) {
+                fullText += data.text;
+                placeholder.innerHTML = formatAI(fullText) + '<span class="cursor">|</span>';
+                scrollToBottom();
+              }
+              if (data.done) {
+                placeholder.innerHTML = formatAI(fullText);
+                scrollToBottom();
+              }
+              if (data.error) {
+                placeholder.innerHTML = '<span class="text-danger">Error: ' + data.error + '</span>';
+                document.getElementById('send-btn').disabled = false;
+                document.getElementById('chat-input').disabled = false;
+              }
+            } catch(e) {}
+          }
+        });
+        read();
+      });
+    }
+    read();
+  }).catch(function(err) {
+    placeholder.innerHTML = '<span class="text-danger">Connection error. Please try again.</span>';
+    document.getElementById('send-btn').disabled = false;
+    document.getElementById('chat-input').disabled = false;
+  });
+}
+
+function appendMessage(role, content) {
+  var msgs = document.getElementById('chat-messages');
+  var div  = document.createElement('div');
+  div.className = 'chat-message ' + (role === 'user' ? 'user-message' : 'assistant-message');
+  div.innerHTML = '<div class="message-bubble">' +
+    (role === 'user' ? '<strong>You</strong>' : '<strong>AI Assistant</strong>') +
+    '<br>' + escapeHtml(content) + '</div>';
+  msgs.appendChild(div);
+  scrollToBottom();
+}
+
+function appendStreamingMessage() {
+  var msgs = document.getElementById('chat-messages');
+  var div  = document.createElement('div');
+  div.className = 'chat-message assistant-message';
+  var bubble = document.createElement('div');
+  bubble.className = 'message-bubble';
+  bubble.innerHTML = '<strong>AI Assistant</strong><br><span class="text-muted">Thinking...</span>';
+  div.appendChild(bubble);
+  msgs.appendChild(div);
+  scrollToBottom();
+  return bubble;
+}
+
+function formatAI(text) {
+  return '<strong>AI Assistant</strong><br>' + text
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/## (.*?)(\n|$)/g, '<h5 style="margin:8px 0 4px;color:#337ab7;">$1</h5>')
+    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\n/g, '<br>');
+}
+
+function escapeHtml(text) {
+  return text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>');
+}
+
+function scrollToBottom() {
+  var msgs = document.getElementById('chat-messages');
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+// Quick question buttons
+document.querySelectorAll('.quick-q').forEach(function(el) {
+  el.addEventListener('click', function(e) {
+    e.preventDefault();
+    document.getElementById('chat-input').value = this.getAttribute('data-q');
+    sendMessage();
+  });
+});
+</script>

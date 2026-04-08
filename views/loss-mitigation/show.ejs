@@ -1,0 +1,162 @@
+<div class="page-header-bar">
+  <div class="row">
+    <div class="col-md-8">
+      <h2><%= lmCase.caseNumber %>
+        <span class="label label-<%= lmCase.status === 'approved' || lmCase.status === 'completed' ? 'success' : lmCase.status === 'denied' ? 'danger' : lmCase.status === 'under_review' ? 'info' : 'warning' %>">
+          <%= lmCase.status.replace(/_/g,' ').toUpperCase() %>
+        </span>
+        <span class="label label-<%= lmCase.priority === 'critical' ? 'danger' : lmCase.priority === 'high' ? 'warning' : 'default' %>">
+          <%= lmCase.priority %>
+        </span>
+      </h2>
+      <p class="text-muted">
+        <%= lmCase.caseType.replace(/_/g,' ') %> &mdash;
+        <% if (lmCase.loan) { %><a href="/loans/<%= lmCase.loan._id %>"><%= lmCase.loan.loanNumber %></a><% } %>
+        <% if (lmCase.loan && lmCase.loan.borrower) { %> &mdash; <%= lmCase.loan.borrower.name %><% } %>
+      </p>
+    </div>
+    <div class="col-md-4 text-right">
+      <% if (lmCase.loan) { %>
+        <a href="/loans/<%= lmCase.loan._id %>" class="btn btn-default">View Loan</a>
+        <a href="/ai/chat?loanId=<%= lmCase.loan._id %>" class="btn btn-info"><i class="glyphicon glyphicon-comment"></i> AI Chat</a>
+      <% } %>
+      <a href="/loss-mitigation" class="btn btn-default">Back</a>
+    </div>
+  </div>
+</div>
+
+<% if (error && error.length) { %><div class="alert alert-danger"><%= error %></div><% } %>
+<% if (success && success.length) { %><div class="alert alert-success"><%= success %></div><% } %>
+
+<div class="row">
+  <div class="col-md-4">
+    <div class="panel panel-default platform-panel">
+      <div class="panel-heading"><strong>Case Details</strong></div>
+      <table class="table table-condensed detail-table">
+        <tr><td class="detail-label">Case Number</td><td><strong><%= lmCase.caseNumber %></strong></td></tr>
+        <tr><td class="detail-label">Type</td><td><%= lmCase.caseType.replace(/_/g,' ') %></td></tr>
+        <tr><td class="detail-label">Status</td><td><span class="label label-<%= lmCase.status === 'approved' ? 'success' : lmCase.status === 'denied' ? 'danger' : 'warning' %>"><%= lmCase.status %></span></td></tr>
+        <tr><td class="detail-label">Priority</td><td><span class="label label-<%= lmCase.priority === 'critical' ? 'danger' : lmCase.priority === 'high' ? 'warning' : 'default' %>"><%= lmCase.priority %></span></td></tr>
+        <tr><td class="detail-label">Opened</td><td><%= new Date(lmCase.created_at).toLocaleDateString() %></td></tr>
+        <tr><td class="detail-label">Target Close</td><td><%= lmCase.targetCloseDate ? new Date(lmCase.targetCloseDate).toLocaleDateString() : '—' %></td></tr>
+        <% if (lmCase.closeDate) { %>
+        <tr><td class="detail-label">Closed</td><td><%= new Date(lmCase.closeDate).toLocaleDateString() %></td></tr>
+        <% } %>
+      </table>
+    </div>
+
+    <% if (lmCase.loan) { %>
+    <div class="panel panel-default platform-panel">
+      <div class="panel-heading"><strong>Loan Summary</strong></div>
+      <table class="table table-condensed detail-table">
+        <tr><td class="detail-label">Loan #</td><td><a href="/loans/<%= lmCase.loan._id %>"><%= lmCase.loan.loanNumber %></a></td></tr>
+        <tr><td class="detail-label">Status</td><td><span class="label label-warning"><%= lmCase.loan.status.replace(/_/g,' ') %></span></td></tr>
+        <tr><td class="detail-label">UPB</td><td>$<%= lmCase.loan.currentBalance.toLocaleString() %></td></tr>
+        <tr><td class="detail-label">Days DPD</td><td><strong class="<%= lmCase.loan.daysDelinquent >= 90 ? 'text-danger' : 'text-warning' %>"><%= lmCase.loan.daysDelinquent %></strong></td></tr>
+        <% if (lmCase.loan.borrower) { %>
+        <tr><td class="detail-label">Borrower</td><td><%= lmCase.loan.borrower.name %></td></tr>
+        <tr><td class="detail-label">Hardship</td><td><%= lmCase.loan.borrower.hardshipReason !== 'none' ? lmCase.loan.borrower.hardshipReason.replace(/_/g,' ') : 'None' %></td></tr>
+        <% } %>
+      </table>
+    </div>
+    <% } %>
+
+    <!-- Update Status Form -->
+    <div class="panel panel-default platform-panel">
+      <div class="panel-heading"><strong>Update Case</strong></div>
+      <div class="panel-body">
+        <form action="/loss-mitigation/<%= lmCase._id %>/status" method="POST">
+          <div class="form-group">
+            <label>Status</label>
+            <select name="status" class="form-control">
+              <% ['open','under_review','approved','denied','withdrawn','completed','expired'].forEach(function(s) { %>
+              <option value="<%= s %>" <%= lmCase.status === s ? 'selected' : '' %>><%= s.replace(/_/g,' ') %></option>
+              <% }); %>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Priority</label>
+            <select name="priority" class="form-control">
+              <% ['low','medium','high','critical'].forEach(function(p) { %>
+              <option value="<%= p %>" <%= lmCase.priority === p ? 'selected' : '' %>><%= p %></option>
+              <% }); %>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Notes</label>
+            <textarea name="notes" class="form-control" rows="3"><%= lmCase.notes || '' %></textarea>
+          </div>
+          <% if (lmCase.caseType === 'loan_modification' || lmCase.caseType === 'forbearance') { %>
+          <div class="form-group">
+            <label>Modified Payment</label>
+            <div class="input-group"><span class="input-group-addon">$</span>
+            <input type="number" name="modifiedPayment" class="form-control" value="<%= lmCase.modifiedPayment || '' %>"></div>
+          </div>
+          <div class="form-group">
+            <label>Modified Rate</label>
+            <div class="input-group">
+            <input type="number" step="0.001" name="modifiedRate" class="form-control" value="<%= lmCase.modifiedRate || '' %>">
+            <span class="input-group-addon">%</span></div>
+          </div>
+          <div class="form-group">
+            <label>Deferred Amount</label>
+            <div class="input-group"><span class="input-group-addon">$</span>
+            <input type="number" name="deferredAmount" class="form-control" value="<%= lmCase.deferredAmount || '' %>"></div>
+          </div>
+          <% } %>
+          <button type="submit" class="btn btn-primary btn-sm btn-block">Update Case</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-8">
+    <!-- AI Recommendation -->
+    <div class="panel panel-warning platform-panel">
+      <div class="panel-heading">
+        <strong><span class="ai-badge-sm">AI</span> Workout Strategy Recommendation</strong>
+        <% if (lmCase.aiRecommendationDate) { %>
+          <small class="text-muted pull-right">Generated: <%= new Date(lmCase.aiRecommendationDate).toLocaleDateString() %></small>
+        <% } %>
+      </div>
+      <div class="panel-body">
+        <% if (lmCase.aiRecommendation) { %>
+          <div class="ai-content"><%= lmCase.aiRecommendation.replace(/\n/g,'<br>').replace(/## (.*?)(<br>|$)/g,'<h5>$1</h5>') %></div>
+        <% } else { %>
+          <p class="text-muted">No AI recommendation yet. Click below to generate one based on the loan data.</p>
+        <% } %>
+        <form action="/loss-mitigation/<%= lmCase._id %>/ai-recommend" method="POST" style="margin-top:10px;">
+          <button type="submit" class="btn btn-warning btn-sm">
+            <i class="glyphicon glyphicon-star"></i> <%= lmCase.aiRecommendation ? 'Refresh' : 'Generate' %> AI Recommendation
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Case Terms (if modification) -->
+    <% if (lmCase.modifiedPayment || lmCase.modifiedRate || lmCase.deferredAmount) { %>
+    <div class="panel panel-success platform-panel">
+      <div class="panel-heading"><strong>Proposed Terms</strong></div>
+      <table class="table table-condensed detail-table">
+        <% if (lmCase.modifiedPayment) { %>
+        <tr><td class="detail-label">Modified Payment</td><td><strong>$<%= lmCase.modifiedPayment.toLocaleString() %></strong></td></tr>
+        <% } %>
+        <% if (lmCase.modifiedRate) { %>
+        <tr><td class="detail-label">Modified Rate</td><td><strong><%= lmCase.modifiedRate %>%</strong></td></tr>
+        <% } %>
+        <% if (lmCase.deferredAmount) { %>
+        <tr><td class="detail-label">Deferred Amount</td><td><strong>$<%= lmCase.deferredAmount.toLocaleString() %></strong></td></tr>
+        <% } %>
+      </table>
+    </div>
+    <% } %>
+
+    <!-- Case Notes -->
+    <% if (lmCase.notes) { %>
+    <div class="panel panel-default platform-panel">
+      <div class="panel-heading"><strong>Case Notes</strong></div>
+      <div class="panel-body"><p><%= lmCase.notes %></p></div>
+    </div>
+    <% } %>
+  </div>
+</div>

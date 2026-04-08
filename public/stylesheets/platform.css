@@ -1,0 +1,300 @@
+/* ==============================
+   AI Loan Servicing Platform CSS
+   ============================== */
+
+/* Layout */
+body {
+  padding-top: 60px;
+  background: #f4f6f9;
+  font-family: 'Helvetica Neue', Arial, sans-serif;
+}
+
+/* Navbar */
+.platform-navbar {
+  background: #1a2540;
+  border: none;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+}
+.platform-navbar .navbar-brand,
+.platform-navbar .nav > li > a {
+  color: #c8d3e8 !important;
+}
+.platform-navbar .navbar-brand:hover,
+.platform-navbar .nav > li > a:hover {
+  color: #ffffff !important;
+  background: rgba(255,255,255,0.08) !important;
+}
+.platform-navbar .nav > li > a .glyphicon {
+  margin-right: 4px;
+}
+.platform-brand {
+  font-weight: 700;
+  font-size: 18px;
+  letter-spacing: 0.5px;
+}
+.brand-ai {
+  background: linear-gradient(135deg, #4a9eff, #8b5cf6);
+  color: white;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 900;
+  margin-right: 4px;
+  vertical-align: middle;
+}
+
+/* Platform Header */
+.platform-header {
+  margin-bottom: 24px;
+  padding-bottom: 16px;
+  border-bottom: 2px solid #e0e6ef;
+}
+.platform-title {
+  color: #1a2540;
+  font-weight: 700;
+  margin-top: 0;
+}
+.platform-subtitle {
+  color: #6b7a99;
+  font-size: 14px;
+}
+.page-header-bar {
+  margin-bottom: 20px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #dde3ef;
+}
+
+/* AI Badges */
+.ai-badge {
+  background: linear-gradient(135deg, #4a9eff, #8b5cf6);
+  color: white;
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-size: 13px;
+  font-weight: 900;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+.ai-badge-sm {
+  background: linear-gradient(135deg, #4a9eff, #8b5cf6);
+  color: white;
+  padding: 2px 6px;
+  border-radius: 3px;
+  font-size: 11px;
+  font-weight: 900;
+  margin-right: 4px;
+}
+
+/* KPI Cards */
+.kpi-row {
+  margin-bottom: 20px;
+}
+.kpi-card {
+  border-radius: 8px;
+  padding: 20px;
+  margin-bottom: 16px;
+  text-align: center;
+  color: white;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+}
+.kpi-blue   { background: linear-gradient(135deg, #1a6fc4, #4a9eff); }
+.kpi-green  { background: linear-gradient(135deg, #1a8a44, #28c76f); }
+.kpi-orange { background: linear-gradient(135deg, #d47a00, #ff9f43); }
+.kpi-red    { background: linear-gradient(135deg, #b51c1c, #ea5455); }
+.kpi-number {
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 1;
+}
+.kpi-label {
+  font-size: 13px;
+  margin-top: 6px;
+  opacity: 0.9;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* Panels */
+.platform-panel {
+  border-radius: 6px;
+  box-shadow: 0 1px 6px rgba(0,0,0,0.08);
+  margin-bottom: 16px;
+}
+.platform-panel .panel-heading {
+  border-radius: 6px 6px 0 0;
+  font-size: 14px;
+}
+
+/* Tables */
+.platform-table {
+  background: white;
+  border-radius: 6px;
+  overflow: hidden;
+  box-shadow: 0 1px 6px rgba(0,0,0,0.08);
+}
+.platform-table thead tr {
+  background: #f0f3f8;
+}
+.loan-critical { background: #fff2f2 !important; }
+.loan-warning  { background: #fffbf0 !important; }
+
+/* Detail Tables */
+.detail-table td {
+  padding: 6px 12px !important;
+  vertical-align: middle !important;
+}
+.detail-label {
+  color: #6b7a99;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  width: 40%;
+  white-space: nowrap;
+}
+
+/* Filter Bar */
+.filter-bar {
+  margin-bottom: 16px;
+  padding: 10px 14px;
+  background: white;
+  border-radius: 6px;
+  border: 1px solid #dde3ef;
+}
+.filter-bar .btn {
+  margin-left: 4px;
+}
+
+/* AI Content Display */
+.ai-content {
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: #2d3748;
+}
+.ai-content h5 {
+  color: #1a2540;
+  font-weight: 700;
+  margin-top: 14px;
+  margin-bottom: 6px;
+  font-size: 14px;
+  border-bottom: 1px solid #e0e6ef;
+  padding-bottom: 4px;
+}
+.ai-content-inline {
+  font-family: 'Georgia', serif;
+  font-style: italic;
+  color: #2c5282;
+  font-size: 13px;
+}
+
+/* Chat Interface */
+.chat-panel {
+  min-height: 500px;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.1);
+}
+.chat-messages {
+  height: 500px;
+  overflow-y: auto;
+  padding: 16px;
+  background: #f8f9fc;
+  border-bottom: 1px solid #e0e6ef;
+}
+.chat-message {
+  margin-bottom: 16px;
+  display: flex;
+}
+.user-message {
+  justify-content: flex-end;
+}
+.assistant-message {
+  justify-content: flex-start;
+}
+.message-bubble {
+  max-width: 80%;
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+.user-message .message-bubble {
+  background: #1a6fc4;
+  color: white;
+  border-radius: 12px 12px 2px 12px;
+}
+.assistant-message .message-bubble {
+  background: white;
+  color: #2d3748;
+  border: 1px solid #dde3ef;
+  border-radius: 12px 12px 12px 2px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+}
+.message-bubble h5 {
+  margin: 8px 0 4px;
+  font-size: 13px;
+  color: #1a2540;
+  font-weight: 700;
+}
+.chat-input-area {
+  padding: 12px 16px;
+  background: white;
+}
+.cursor {
+  animation: blink 1s infinite;
+}
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0; }
+}
+
+/* Communications */
+.comm-item {
+  border-left: 3px solid #dde3ef;
+  padding: 8px 12px !important;
+}
+
+/* Status rows in dashboard */
+.status-row {
+  margin-bottom: 4px;
+}
+.status-count {
+  font-size: 13px;
+  color: #4a5568;
+}
+
+/* AI Tool Buttons (dashboard) */
+.ai-tool-btn {
+  display: block;
+  padding: 20px 10px;
+  text-decoration: none;
+  color: #1a2540;
+  border-radius: 8px;
+  transition: background 0.2s;
+}
+.ai-tool-btn:hover {
+  background: #f0f3f8;
+  text-decoration: none;
+  color: #1a2540;
+}
+.ai-tool-icon {
+  font-size: 32px;
+  color: #4a9eff;
+  margin-bottom: 8px;
+}
+.ai-tool-label {
+  font-weight: 700;
+  font-size: 14px;
+  margin-bottom: 4px;
+}
+.ai-tool-desc {
+  font-size: 12px;
+  color: #6b7a99;
+  line-height: 1.4;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .kpi-number { font-size: 28px; }
+  .chat-messages { height: 350px; }
+  .message-bubble { max-width: 95%; }
+}

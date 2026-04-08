@@ -1,0 +1,68 @@
+<div class="page-header-bar">
+  <div class="row">
+    <div class="col-md-8"><h2>Open New Loss Mitigation Case</h2></div>
+    <div class="col-md-4 text-right"><a href="/loss-mitigation" class="btn btn-default">Back</a></div>
+  </div>
+</div>
+
+<% if (error && error.length) { %><div class="alert alert-danger"><%= error %></div><% } %>
+
+<div class="row">
+  <div class="col-md-6 col-md-offset-3">
+    <div class="panel panel-default platform-panel">
+      <div class="panel-heading"><strong>Case Information</strong></div>
+      <div class="panel-body">
+        <form action="/loss-mitigation" method="POST">
+          <div class="form-group">
+            <label>Loan *</label>
+            <select name="loan" class="form-control" required>
+              <option value="">— Select a Loan —</option>
+              <% loans.forEach(function(loan) { %>
+              <option value="<%= loan._id %>" <%= selectedLoanId === loan._id.toString() ? 'selected' : '' %>>
+                <%= loan.loanNumber %> — <%= loan.borrower ? loan.borrower.name : 'Unknown' %>
+                (<%= loan.daysDelinquent %> DPD, $<%= loan.currentBalance.toLocaleString() %>)
+              </option>
+              <% }); %>
+            </select>
+          </div>
+          <div class="row">
+            <div class="col-md-6">
+              <div class="form-group">
+                <label>Case Type *</label>
+                <select name="caseType" class="form-control" required>
+                  <option value="forbearance">Forbearance</option>
+                  <option value="repayment_plan">Repayment Plan</option>
+                  <option value="loan_modification">Loan Modification</option>
+                  <option value="short_sale">Short Sale</option>
+                  <option value="deed_in_lieu">Deed-in-Lieu</option>
+                  <option value="partial_claim">Partial Claim</option>
+                  <option value="other">Other</option>
+                </select>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="form-group">
+                <label>Priority</label>
+                <select name="priority" class="form-control">
+                  <option value="low">Low</option>
+                  <option value="medium" selected>Medium</option>
+                  <option value="high">High</option>
+                  <option value="critical">Critical</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Target Close Date</label>
+            <input type="date" name="targetCloseDate" class="form-control">
+          </div>
+          <div class="form-group">
+            <label>Initial Notes</label>
+            <textarea name="notes" class="form-control" rows="4" placeholder="Describe the situation, borrower contact history, and initial assessment..."></textarea>
+          </div>
+          <button type="submit" class="btn btn-warning btn-lg btn-block">Open Case</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

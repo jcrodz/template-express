@@ -1,5 +1,5 @@
 const express  = require('express');
-const bcrypt   = require("bcrypt");
+const bcrypt   = require("bcryptjs");
 const User     = require("../models/user");
 const passport = require("../helpers/passport");
 
@@ -42,7 +42,7 @@ router.post("/signup", (req, res, next) => {
         res.render("auth/signup", { message: req.flash('error') });
       } else {
         passport.authenticate("local")(req, res, function () {
-           res.redirect('/secret');
+           res.redirect('/dashboard');
         });
       }
     });
@@ -54,7 +54,7 @@ router.get("/login", (req, res, next) => {
 });
 
 router.post("/login", passport.authenticate("local", {
-  successRedirect: "/secret",
+  successRedirect: "/dashboard",
   failureRedirect: "/login",
   failureFlash: true,
   passReqToCallback: true

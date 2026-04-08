@@ -1,3 +1,4 @@
+require('dotenv').config();
 const express        = require('express');
 const path           = require('path');
 const favicon        = require('serve-favicon');
@@ -14,6 +15,11 @@ const mongoose       = require("mongoose");
 
 const index          = require('./routes/index');
 const authController = require('./routes/authController');
+const dashboard      = require('./routes/dashboard');
+const loans          = require('./routes/loans');
+const ai             = require('./routes/ai');
+const lossMitigation = require('./routes/lossMitigation');
+const seed           = require('./routes/seed');
 
 let app = express();
 
@@ -41,7 +47,7 @@ app.use(session({
   secret           : "passport-local-strategy",
   resave           : true,
   saveUninitialized: true,
-  cookie           : { maxAge: 60000 }
+  cookie           : { maxAge: 86400000 }
 }));
 
 app.use(flash());
@@ -53,6 +59,11 @@ app.use(auth.setCurrentUser);
 
 app.use('/', authController);
 app.use('/', index);
+app.use('/', dashboard);
+app.use('/', loans);
+app.use('/', ai);
+app.use('/', lossMitigation);
+app.use('/', seed);
 
 
 // catch 404 and forward to error handler
